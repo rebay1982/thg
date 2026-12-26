@@ -22,4 +22,8 @@ sink
 # Go workspace file
 go.work
 
+# Tools
 tools/
+
+# Environment files
+*.env
