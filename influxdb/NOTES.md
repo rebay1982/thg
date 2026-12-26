@@ -1,100 +1,31 @@
 # InfluxDB Docker Compose Notes
 
-## Existing Deployment Caution
+## Production Storage
 
-The root `docker-compose.yml` is a good fresh-stack baseline, but do not run it blindly against an existing server deployment.
+The root `docker-compose.yml` reuses the existing production InfluxDB storage:
 
-The main risk is not that Docker Compose overwrites an existing volume. The main risk is that Compose creates a new empty named volume because the Compose project name or volume names do not match the volumes already used on the server.
+- Image: `influxdb:2.7.0`, matching the current server version.
+- Data: host directory `/opt/influxdb2-data`, mounted at `/var/lib/influxdb2`.
+- Config: existing Docker volume `0ff466610c47ff4d8c6beea70b24ffa9d329b7253a7c52f730d31ad13d0a3a34`, mounted at `/etc/influxdb2`.
 
-For example, this Compose volume declaration:
+The data bind mount has `create_host_path: false`, so a missing directory fails instead of creating an empty one. The config volume is declared `external: true`, so Compose requires the existing volume rather than creating a replacement.
 
-```yaml
-volumes:
-  influxdb-data:
-```
+This configuration is specific to the production host, not a fresh-stack baseline. On another host, restore both storage locations or explicitly configure different storage before starting InfluxDB.
 
-will usually create or use a volume named like:
+## Before Switching To Compose
 
-```text
-thg_influxdb-data
-```
+1. Stop the existing `influxdb` container.
+2. Back up both `/opt/influxdb2-data` and the config volume while InfluxDB is stopped.
+3. Keep the old container and its volumes for rollback. Do not remove it with `docker rm -v`.
+4. Validate the Compose configuration, then start the replacement.
 
-If the server currently uses a different volume name, InfluxDB may start with an empty data directory and appear to have lost data, even though the old volume still exists.
+Do not run the old and new InfluxDB containers simultaneously: both publish port `8086`, and they must never access the same data directory concurrently.
 
-## Before Running Compose On The Server
-
-Check existing Docker volumes:
-
-```sh
-docker volume ls
-```
-
-Check the current InfluxDB container mounts:
-
-```sh
-docker inspect <influxdb-container-name>
-```
-
-Look for the mounted source used for:
-
-```text
-/var/lib/influxdb2
-/etc/influxdb2
-```
-
-Then update `docker-compose.yml` to use the existing volume names or bind mount paths.
-
-## Using Existing Named Volumes
-
-If the existing server volume is named `influxdb-data`, configure it explicitly:
-
-```yaml
-volumes:
-  influxdb-data:
-    external: true
-    name: influxdb-data
-```
-
-Do the same for the InfluxDB config volume if one exists:
-
-```yaml
-volumes:
-  influxdb-config:
-    external: true
-    name: influxdb-config
-```
-
-## Using Existing Host Directories
-
-If the server uses bind mounts instead of Docker named volumes, use the host paths directly:
-
-```yaml
-services:
-  influxdb:
-    volumes:
-      - /srv/thg/influxdb/data:/var/lib/influxdb2
-      - /srv/thg/influxdb/config:/etc/influxdb2
-```
+Compose retains `restart: unless-stopped` and its healthcheck; production currently has no automatic restart policy.
 
 ## InfluxDB Init Variables
 
-Do not add `DOCKER_INFLUXDB_INIT_*` variables when attaching to an existing InfluxDB deployment.
-
-Those variables are useful for first-run setup of a fresh InfluxDB instance, but they are unnecessary and potentially confusing for an already initialized server.
-
-The safer existing-deployment service shape is:
-
-```yaml
-services:
-  influxdb:
-    image: influxdb:2.7
-    restart: unless-stopped
-    ports:
-      - "8086:8086"
-    volumes:
-      - influxdb-data:/var/lib/influxdb2
-      - influxdb-config:/etc/influxdb2
-```
+Do not add `DOCKER_INFLUXDB_INIT_*` variables when attaching to this existing deployment. It is already initialized.
 
 The `thgsink` service still needs a valid token, organization, and bucket:
 
@@ -106,13 +37,13 @@ THG_INFLUXDB_BUCKET
 
 ## Validation Before Starting
 
-Render and validate the Compose configuration without starting containers:
+With the required sink and MQTT environment variables set, validate the configuration without starting containers:
 
 ```sh
-docker compose config
+docker compose config --quiet
 ```
 
-Once volume names and mount paths are confirmed, start the stack:
+Once the backups are complete and the old InfluxDB container is stopped, start the stack:
 
 ```sh
 docker compose up -d --build
