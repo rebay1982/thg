@@ -12,7 +12,7 @@ services:
         source: ./data
         target: /var/lib/influxdb2
         bind:
-          create_host_path: false
+          create_host_path: true
       - influxdb-config:/etc/influxdb2
 
   grafana:
@@ -21,12 +21,9 @@ services:
 
 volumes:
   mosquitto-data:
-    external: true
-    name: ${THG_MOSQUITTO_DATA_VOLUME:?Set THG_MOSQUITTO_DATA_VOLUME in .env.dev}
+    name: ${THG_MOSQUITTO_DATA_VOLUME:-${COMPOSE_PROJECT_NAME}_mosquitto-data}
   mosquitto-log:
-    external: true
-    name: ${THG_MOSQUITTO_LOG_VOLUME:?Set THG_MOSQUITTO_LOG_VOLUME in .env.dev}
+    name: ${THG_MOSQUITTO_LOG_VOLUME:-${COMPOSE_PROJECT_NAME}_mosquitto-log}
   influxdb-config:
-    external: true
-    name: ${THG_INFLUXDB_CONFIG_VOLUME:?Set THG_INFLUXDB_CONFIG_VOLUME in .env.dev}
+    name: ${THG_INFLUXDB_CONFIG_VOLUME:-${COMPOSE_PROJECT_NAME}_influxdb-config}
   grafana-data:

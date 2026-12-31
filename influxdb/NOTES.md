@@ -2,19 +2,17 @@
 
 ## Production Storage
 
-Combine `docker-compose.yml` with `docker-compose.prod.yml` to reuse the existing production InfluxDB storage:
+Combine `docker-compose.yml` with `docker-compose.prod.yml` for production InfluxDB storage:
 
 - Image: `influxdb:2.7.0`, matching the current server version.
-- Data: the existing host directory specified by `THG_INFLUXDB_DATA_PATH`, mounted at `/var/lib/influxdb2`.
-- Config: the existing Docker volume named by `THG_INFLUXDB_CONFIG_VOLUME`, mounted at `/etc/influxdb2`.
+- Data: `THG_INFLUXDB_DATA_PATH`, defaulting to `./data`, mounted at `/var/lib/influxdb2`.
+- Config: `THG_INFLUXDB_CONFIG_VOLUME`, defaulting to a project-prefixed `influxdb-config` volume, mounted at `/etc/influxdb2`.
 
-Store both values in the server's ignored `.env.prod` file alongside the production sink and MQTT settings. The local ignored copy contains the previously confirmed production storage values. Neither storage setting has a default; missing or empty values fail configuration validation. Keep `.env.prod` private and provision it separately from a repository clone.
+Missing storage is created and reused on later starts. For an existing server, set both overrides in its ignored `.env.prod` to the actual data directory and config volume name; otherwise defaults can select empty storage. The local ignored copy retains the confirmed production values. Keep `.env.prod` private and provision it separately from a repository clone. Do not use `down -v`: Compose now manages named volumes and can delete them, including explicitly named ones.
 
-The data bind mount has `create_host_path: false`, so a missing directory fails instead of creating an empty one. The config volume is declared `external: true`, so Compose requires the existing volume rather than creating a replacement.
+The production overlay uses the server-specific overrides in `.env.prod` when supplied. For development, use `docker-compose.dev.yml` instead. Always select an overlay: the base file alone does not configure persistent storage.
 
-The production overlay is specific to the production host, not a fresh-stack baseline. For the existing local development storage, use `docker-compose.dev.yml` instead. Always select an overlay: the base file alone does not configure persistent storage.
-
-Production Mosquitto and Grafana mounts still need inspection before deploying the stack. Their existing configuration, credentials, dashboards, and data must be preserved too. The prod overlay requires their storage variables as well; see the production storage table in the root `README.md`. The current `.env.prod` intentionally remains incomplete until those values are known.
+Production Mosquitto and Grafana mounts still need inspection before migrating the existing stack. Preserve their existing configuration, credentials, dashboards, and data by setting their storage overrides; see the root `README.md`. Configuration validation cannot detect whether defaults point to the intended existing data.
 
 ## Before Switching To Compose
 
