@@ -26,4 +26,8 @@ go.work
 tools/
 
 # Environment files
-*.env
+.env
+.env.*
+
+# MQTT credentials
+/mosquitto/passwd

@@ -4,24 +4,12 @@ services:
     restart: unless-stopped
     ports:
       - "1883:1883"
-    volumes:
-      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
-      - ./mosquitto/passwd:/mosquitto/config/passwd:ro
-      - mosquitto-data:/mosquitto/data
-      - mosquitto-log:/mosquitto/log
 
   influxdb:
     image: influxdb:2.7.0
     restart: unless-stopped
     ports:
       - "8086:8086"
-    volumes:
-      - type: bind
-        source: /opt/influxdb2-data
-        target: /var/lib/influxdb2
-        bind:
-          create_host_path: false
-      - influxdb-config:/etc/influxdb2
     healthcheck:
       test: ["CMD", "influx", "ping", "--host", "http://localhost:8086"]
       interval: 10s
@@ -33,8 +21,6 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000"
-    volumes:
-      - grafana-data:/var/lib/grafana
     depends_on:
       - influxdb
 
@@ -58,11 +44,3 @@ services:
         condition: service_started
       influxdb:
         condition: service_healthy
-
-volumes:
-  mosquitto-data:
-  mosquitto-log:
-  influxdb-config:
-    external: true
-    name: 0ff466610c47ff4d8c6beea70b24ffa9d329b7253a7c52f730d31ad13d0a3a34
-  grafana-data:

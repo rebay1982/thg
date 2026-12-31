@@ -5,3 +5,6 @@ Dockerfile.dev
 sink
 config/thgsink
 *.log
+**/*.env
+**/.env
+**/.env.*

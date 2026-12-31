@@ -1,0 +1,32 @@
+services:
+  mosquitto:
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/passwd:/mosquitto/config/passwd:ro
+      - mosquitto-data:/mosquitto/data
+      - mosquitto-log:/mosquitto/log
+
+  influxdb:
+    volumes:
+      - type: bind
+        source: ./data
+        target: /var/lib/influxdb2
+        bind:
+          create_host_path: false
+      - influxdb-config:/etc/influxdb2
+
+  grafana:
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+volumes:
+  mosquitto-data:
+    external: true
+    name: 5e44ab8cd2059dcf939e5e18778a930822d9d60a82cde7a90f903aaefbe83f6d
+  mosquitto-log:
+    external: true
+    name: bb61cf10b939eca52d2d8543db39dc52037cc89c38703ef9f365d381f49a1068
+  influxdb-config:
+    external: true
+    name: a939686670aca3aa002a04c3439a97eac8ba65de887acc98d556877a3bbe7ba3
+  grafana-data:

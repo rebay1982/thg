@@ -1,0 +1,44 @@
+services:
+  mosquitto:
+    volumes:
+      - type: bind
+        source: ${THG_MOSQUITTO_CONFIG_PATH:?Set THG_MOSQUITTO_CONFIG_PATH in .env.prod}
+        target: /mosquitto/config/mosquitto.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${THG_MOSQUITTO_PASSWORD_PATH:?Set THG_MOSQUITTO_PASSWORD_PATH in .env.prod}
+        target: /mosquitto/config/passwd
+        read_only: true
+        bind:
+          create_host_path: false
+      - mosquitto-data:/mosquitto/data
+      - mosquitto-log:/mosquitto/log
+
+  influxdb:
+    volumes:
+      - type: bind
+        source: ${THG_INFLUXDB_DATA_PATH:?Set THG_INFLUXDB_DATA_PATH in .env.prod}
+        target: /var/lib/influxdb2
+        bind:
+          create_host_path: false
+      - influxdb-config:/etc/influxdb2
+
+  grafana:
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+volumes:
+  mosquitto-data:
+    external: true
+    name: ${THG_MOSQUITTO_DATA_VOLUME:?Set THG_MOSQUITTO_DATA_VOLUME in .env.prod}
+  mosquitto-log:
+    external: true
+    name: ${THG_MOSQUITTO_LOG_VOLUME:?Set THG_MOSQUITTO_LOG_VOLUME in .env.prod}
+  grafana-data:
+    external: true
+    name: ${THG_GRAFANA_DATA_VOLUME:?Set THG_GRAFANA_DATA_VOLUME in .env.prod}
+  influxdb-config:
+    external: true
+    name: ${THG_INFLUXDB_CONFIG_VOLUME:?Set THG_INFLUXDB_CONFIG_VOLUME in .env.prod}
