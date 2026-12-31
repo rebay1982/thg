@@ -54,7 +54,7 @@ Always combine the base file with one environment overlay. Do not start the base
 
 ### Development
 
-The dev overlay reuses the inspected local Mosquitto data/log volumes, InfluxDB config volume, and `./data` InfluxDB data directory. Mosquitto's configuration and password file remain bind-mounted from `./mosquitto`.
+The dev overlay reuses the inspected local Mosquitto data/log volumes, InfluxDB config volume, and `./data` InfluxDB data directory. Mosquitto's configuration and password file remain bind-mounted from `./mosquitto`. Volume names come from the ignored .env.dev file.
 
 The local volumes must already exist; they are external so Compose will not create empty replacements. The InfluxDB data directory must also exist. Images remain as defined in the base file, including InfluxDB `2.7.0`; confirm the existing local server version before switching, and do not use this to downgrade a newer database.
 
@@ -62,7 +62,7 @@ From the repository root, validate without starting containers:
 
 ```sh
 docker compose -f docker-compose.yml -f docker-compose.dev.yml \
-  --env-file ./thgsink/config/sink.env config --quiet
+  --env-file ./.env.dev --env-file ./thgsink/config/sink.env config --quiet
 ```
 
 Before switching, stop the existing `mosquitto` and `influxdb` containers and any standalone sink, then back up their storage. Keep the old containers for rollback and do not remove them with `docker rm -v`. Never run two brokers or InfluxDB instances against the same storage concurrently.
@@ -71,7 +71,7 @@ Start the sink and its broker/database dependencies:
 
 ```sh
 docker compose -f docker-compose.yml -f docker-compose.dev.yml \
-  --env-file ./thgsink/config/sink.env up -d --build thgsink
+  --env-file ./.env.dev --env-file ./thgsink/config/sink.env up -d --build thgsink
 ```
 
 Use both `-f` options for subsequent Compose commands too. These commands do not start Grafana or migrate its storage.

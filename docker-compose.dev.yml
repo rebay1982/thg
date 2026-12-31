@@ -22,11 +22,11 @@ services:
 volumes:
   mosquitto-data:
     external: true
-    name: 5e44ab8cd2059dcf939e5e18778a930822d9d60a82cde7a90f903aaefbe83f6d
+    name: ${THG_MOSQUITTO_DATA_VOLUME:?Set THG_MOSQUITTO_DATA_VOLUME in .env.dev}
   mosquitto-log:
     external: true
-    name: bb61cf10b939eca52d2d8543db39dc52037cc89c38703ef9f365d381f49a1068
+    name: ${THG_MOSQUITTO_LOG_VOLUME:?Set THG_MOSQUITTO_LOG_VOLUME in .env.dev}
   influxdb-config:
     external: true
-    name: a939686670aca3aa002a04c3439a97eac8ba65de887acc98d556877a3bbe7ba3
+    name: ${THG_INFLUXDB_CONFIG_VOLUME:?Set THG_INFLUXDB_CONFIG_VOLUME in .env.dev}
   grafana-data:
